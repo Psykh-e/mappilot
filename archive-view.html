@@ -3,20 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Maps Ultra Arsiv Goruntule</title>
+  <title>MapPilot | Arşiv</title>
   <link rel="stylesheet" href="archive-view.css" />
 </head>
 <body>
   <main class="page">
     <header class="topbar">
       <div class="brand-block">
-        <div class="brand-row">
-          <img src="logo_512x512.png" alt="Maps Ultra logo" class="brand-logo" />
-          <div>
-            <p class="eyebrow">Maps Ultra</p>
-            <h1>Arsiv ve Iletisim Akisi</h1>
-          </div>
-        </div>
+        <p class="eyebrow">MapPilot</p>
+        <h1>Arsiv ve Iletisim Akisi</h1>
         <p id="metaText" class="meta">Dosya okunuyor...</p>
       </div>
       <div class="topbar-actions">
@@ -35,7 +30,7 @@
             <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
             <option value="groq/compound">groq/compound</option>
           </select>
-
+          <input id="ollamaModelInput" type="text" placeholder="Ollama Model (llama3.1)" />
           <button id="saveAiConfigBtn" type="button">AI Ayarlari Kaydet</button>
         </div>
         <div class="toolbar-row">

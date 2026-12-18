@@ -1,14 +1,17 @@
 {
-  "name": "maps_ext",
+  "name": "mappilot",
   "version": "1.0.0",
-  "description": "",
+  "description": "Chrome extension for discovering and organizing local business information from Google Maps.",
   "main": "background.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test tests/*.test.js",
+    "lint": "node --check background.js && node --check content.js && node --check popup.js && node --check archive-view.js",
+    "build": "node scripts/validate-extension.js",
+    "check": "npm run lint && npm run test && npm run build"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "commonjs",
   "devDependencies": {
     "@playwright/test": "^1.60.0"

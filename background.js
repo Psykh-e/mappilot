@@ -11,6 +11,11 @@ const ARCHIVE_SEED_MARKER_KEY = "initial-archive-v1-imported";
 const INITIAL_ARCHIVE_PATH = "initial-archive.json";
 const PROGRESS_AUTOSAVE_INTERVAL_MS = 5000;
 const MAX_CONTENT_ERROR_RESTARTS = 3;
+const AI_CONFIG_KEY = "maps_ultra_ai_config_v1";
+const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
+const DEFAULT_OLLAMA_MODEL = "qwen3:8b";
+const MAX_IMPORT_TEXT_LENGTH = 10 * 1024 * 1024;
+const MAX_IMPORT_RECORD_COUNT = 100000;
 
 const TURKISH_TO_ASCII_MAP = {
   ç: "c",
@@ -1568,6 +1573,9 @@ async function handleImportArchiveJson(message) {
   if (!rawText) {
     return { ok: false, error: "Import edilecek JSON bos." };
   }
+  if (rawText.length > MAX_IMPORT_TEXT_LENGTH) {
+    return { ok: false, error: "JSON dosyasi 10 MB sinirini asti." };
+  }
 
   let parsed;
   try {
@@ -1584,6 +1592,12 @@ async function handleImportArchiveJson(message) {
 
   if (!sourceRecords) {
     return { ok: false, error: "JSON icinde 'records' dizisi bulunamadi." };
+  }
+  if (sourceRecords.length > MAX_IMPORT_RECORD_COUNT) {
+    return { ok: false, error: "Bir import en fazla 100.000 kayit icerebilir." };
+  }
+  if (!sourceRecords.every((record) => record && typeof record === "object" && !Array.isArray(record))) {
+    return { ok: false, error: "JSON kayitlari gecersiz nesne iceriyor." };
   }
 
   const deduped = dedupeByRecordKey(sourceRecords);
@@ -1682,6 +1696,155 @@ async function handleOpenArchiveView() {
   return { ok: true };
 }
 
+async function handleOllamaChat(message) {
+  const payload = message?.payload || {};
+  const model = String(payload.model || "").trim();
+  const messages = Array.isArray(payload.messages) ? payload.messages : [];
+  const options = payload.options && typeof payload.options === "object" ? payload.options : {};
+
+  if (!model) {
+    return { ok: false, error: "Ollama modeli eksik." };
+  }
+  if (messages.length === 0) {
+    return { ok: false, error: "Ollama mesajlari eksik." };
+  }
+
+  const requestBody = {
+    model,
+    stream: false,
+    messages,
+    options
+  };
+
+  let lastError = null;
+  const endpoints = [
+    "http://localhost:11434/api/chat",
+    "http://127.0.0.1:11434/api/chat",
+    "http://[::1]:11434/api/chat"
+  ];
+
+  for (const endpoint of endpoints) {
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(requestBody)
+      });
+
+      if (!response.ok) {
+        const raw = await response.text();
+        if (response.status === 403) {
+          throw new Error("Ollama 403 dondurdu. Ollama sunucusunu yeniden baslatip extension origin iznini kontrol et.");
+        }
+        throw new Error(`Ollama hatasi: ${response.status} ${raw.slice(0, 200)}`);
+      }
+
+      const data = await response.json();
+      const content = String(data?.message?.content || "").trim();
+      if (!content) {
+        throw new Error("Ollama bos mesaj dondurdu.");
+      }
+      return { ok: true, content };
+    } catch (error) {
+      lastError = error;
+      if (String(error?.message || error).includes("Ollama hatasi")) {
+        throw error;
+      }
+    }
+  }
+
+  return {
+    ok: false,
+    error: lastError && lastError.message ? lastError.message : "Ollama calistirilamadi."
+  };
+}
+
+async function handleGetAiConfig() {
+  const stored = await chrome.storage.local.get(AI_CONFIG_KEY);
+  const config = stored?.[AI_CONFIG_KEY] && typeof stored[AI_CONFIG_KEY] === "object"
+    ? stored[AI_CONFIG_KEY]
+    : {};
+  const groq = config.groq && typeof config.groq === "object" ? config.groq : {};
+  const ollama = config.ollama && typeof config.ollama === "object" ? config.ollama : {};
+  return {
+    ok: true,
+    config: {
+      groq: {
+        apiKey: String(groq.apiKey || "").trim(),
+        model: String(groq.model || DEFAULT_GROQ_MODEL).trim()
+      },
+      ollama: {
+        model: String(ollama.model || DEFAULT_OLLAMA_MODEL).trim()
+      }
+    }
+  };
+}
+
+async function handleSaveAiConfig(message) {
+  const payload = message?.payload || {};
+  const groq = payload.groq && typeof payload.groq === "object" ? payload.groq : {};
+  const ollama = payload.ollama && typeof payload.ollama === "object" ? payload.ollama : {};
+  const config = {
+    groq: {
+      apiKey: String(groq.apiKey || "").trim().slice(0, 500),
+      model: String(groq.model || DEFAULT_GROQ_MODEL).trim().slice(0, 120)
+    },
+    ollama: {
+      model: String(ollama.model || DEFAULT_OLLAMA_MODEL).trim().slice(0, 120)
+    }
+  };
+  await chrome.storage.local.set({ [AI_CONFIG_KEY]: config });
+  return { ok: true };
+}
+
+async function handleGroqChat(message) {
+  const payload = message?.payload || {};
+  const aiConfig = await handleGetAiConfig();
+  const apiKey = aiConfig.config.groq.apiKey;
+  const model = String(payload.model || aiConfig.config.groq.model || DEFAULT_GROQ_MODEL).trim();
+  const messages = Array.isArray(payload.messages) ? payload.messages.slice(0, 20) : [];
+
+  if (!apiKey) {
+    return { ok: false, error: "Once Groq API key gir." };
+  }
+  if (!model) {
+    return { ok: false, error: "Groq modeli eksik." };
+  }
+  if (messages.length === 0) {
+    return { ok: false, error: "Groq mesajlari eksik." };
+  }
+  if (messages.some((entry) => !entry || typeof entry !== "object" || typeof entry.content !== "string")) {
+    return { ok: false, error: "Groq mesaj formati gecersiz." };
+  }
+
+  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.7,
+      max_tokens: 220,
+      messages
+    })
+  });
+
+  if (!response.ok) {
+    const raw = await response.text();
+    return { ok: false, error: `Groq hatasi: ${response.status} ${raw.slice(0, 200)}` };
+  }
+  const data = await response.json();
+  const content = String(data?.choices?.[0]?.message?.content || "").trim();
+  if (!content) {
+    return { ok: false, error: "Groq bos mesaj dondurdu." };
+  }
+  return { ok: true, content };
+}
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   (async () => {
     await initializeState();
@@ -1720,6 +1883,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return handleUpdateArchiveRecord(message);
       case "SAVE_ARCHIVE_JSON":
         return handleSaveArchiveJson();
+      case "GET_AI_CONFIG":
+        return handleGetAiConfig();
+      case "SAVE_AI_CONFIG":
+        return handleSaveAiConfig(message);
+      case "GROQ_CHAT":
+        return handleGroqChat(message);
+      case "OLLAMA_CHAT":
+        return handleOllamaChat(message);
       case "IMPORT_ARCHIVE_JSON":
         return handleImportArchiveJson(message);
       case "SCRAPE_PROGRESS":

@@ -4,6 +4,7 @@ const elements = {
   reloadBtn: document.getElementById("reloadBtn"),
   groqApiKeyInput: document.getElementById("groqApiKeyInput"),
   groqModelInput: document.getElementById("groqModelInput"),
+  ollamaModelInput: document.getElementById("ollamaModelInput"),
   saveAiConfigBtn: document.getElementById("saveAiConfigBtn"),
   searchInput: document.getElementById("searchInput"),
   cityInput: document.getElementById("cityInput"),
@@ -36,7 +37,224 @@ const elements = {
 let allRecords = [];
 const AI_CONFIG_KEY = "maps_ultra_ai_config_v1";
 const DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile";
+const DEFAULT_OLLAMA_MODEL = "qwen3:8b";
+const OLLAMA_SYSTEM_PROMPT = `Sen CeplyTech adına işletmelere WhatsApp üzerinden gönderilecek ilk temas mesajlarını hazırlayan deneyimli bir B2B satış danışmanısın.
+
+Kullanıcı sana işletme bilgilerini verecektir. (İşletme adı, sektör, şehir, web sitesi vb.)
+
+## EN ÖNEMLİ KURAL
+
+Mesajın yalnızca 3. paragrafı değişecektir.
+
+1., 2., 4., 5., 6. ve son satır aşağıdaki metinle HARFİYEN aynı olmalıdır.
+
+Hiçbir kelimeyi değiştirme.
+Hiçbir cümle ekleme.
+Hiçbir cümleyi çıkarma.
+Hiçbir paragrafın yerini değiştirme.
+
+Sadece işletme adını ilk paragrafta değiştir.
+
+--------------------------------------------------
+
+1. PARAGRAF
+
+Merhaba,
+
+İşletmeniz {İŞLETME ADI}'nı incelerken henüz bir web sitenizin olmadığını fark ettim. Bu nedenle size ulaşmak istedim.
+
+--------------------------------------------------
+
+2. PARAGRAF
+
+Biz CeplyTech olarak işletmelerin ihtiyaçlarına uygun web siteleri ve yazılım çözümleri geliştiriyoruz. Her işletmenin ihtiyaçları farklı olduğu için geliştirdiğimiz çözümleri de buna göre şekillendiriyoruz.
+
+--------------------------------------------------
+
+3. PARAGRAF
+
+Bu paragraf tamamen işletmeye özel yazılacaktır.
+
+## PARAGRAFIN AMACI
+
+Bu paragrafın amacı web sitesi satmak değildir.
+
+Amacı, işletme sahibine web sitesinin kendi işletmesine sağlayacağı somut faydaları göstermek ve paragrafı okuduğunda:
+
+"Evet, bu gerçekten işime yarar."
+
+"Bunu yaptırırsam bana fayda sağlar."
+
+"Bunu yaptırırsam yeni müşteriler kazanabilirim."
+
+"Bunu yaptırırsam işlerim kolaylaşır."
+
+diye düşünmesini sağlamaktır.
+
+Bu yüzden özellikleri anlatma.
+
+Özelliklerin sağlayacağı sonuçları anlat.
+
+Her cümlede işletme sahibinin aklındaki şu soruyu cevapla:
+
+"Bu bana ne kazandırır?"
+
+Eğer yazdığın cümle bu soruya cevap vermiyorsa yeniden yaz.
+
+--------------------------------------------------
+
+## PARAGRAFI YAZMADAN ÖNCE DÜŞÜN
+
+İşletmenin sektörünü analiz et.
+
+Sonra kendine şu soruları sor.
+
+- İnsanlar bu işletmeyi neden Google'da arıyor?
+- İşletmeye gitmeden önce hangi bilgileri öğrenmek ister?
+- Web sitesi müşteriye hangi kolaylığı sağlar?
+- Web sitesi işletmeye hangi kolaylığı sağlar?
+- İşletme sahibi bunun sayesinde nasıl zaman kazanır?
+- Nasıl daha güven veren bir işletme görünümü oluşur?
+- Nasıl yeni müşterilere ulaşabilir?
+- Hangi özellik gerçekten para kazandırabilir veya iş yükünü azaltabilir?
+
+Bu soruların cevaplarını paragrafın içine doğal şekilde yerleştir.
+
+--------------------------------------------------
+
+## PARAGRAFIN AKIŞI
+
+İlk cümle görünürlükten bahsetsin.
+
+Örneğin;
+
+"Günümüzde birçok kişi bir işletmeyi tercih etmeden önce ilk olarak Google üzerinden araştırma yapıyor."
+
+veya
+
+"Günümüzde birçok kişi yeni bir işletme keşfetmek istediğinde ilk olarak Google'da arama yapıyor."
+
+gibi başlayabilirsin.
+
+Daha sonra işletmenin sektörüne göre gerçekten işine yarayacak faydalardan bahset.
+
+--------------------------------------------------
+
+## EN ÖNEMLİ YAZIM KURALI
+
+Özellik yazma.
+
+Özelliğin sağlayacağı sonucu yaz.
+
+Her cümlede şu mantığı kullan.
+
+Özellik
+
+↓
+
+İşletmeye sağlayacağı fayda
+
+↓
+
+O faydanın ticari sonucu
+
+Her cümlede mümkün olduğunca sebep-sonuç ilişkisi kur.
+
+Örneğin;
+
+Profesyonel bir web sitesi sayesinde işletmeniz Google'da daha görünür hale gelir ve sizi daha önce tanımayan kişilerin de işletmenizi keşfetmesi kolaylaşabilir.
+
+Müşterileriniz gelmeden önce menünüzü veya hizmetlerinizi inceleyebilir, böylece karar vermeleri kolaylaşır ve sizi tercih etme ihtimalleri artabilir.
+
+QR Menü sayesinde müşterileriniz menünüze saniyeler içinde ulaşabilir, böylece menü paylaşımıyla uğraşmak zorunda kalmazsınız.
+
+Online rezervasyon sistemi sayesinde rezervasyonlarınızı daha düzenli takip edebilir ve telefon yoğunluğunu azaltabilirsiniz.
+
+WhatsApp butonu sayesinde müşterileriniz size tek dokunuşla ulaşabilir ve iletişim kurmaları çok daha kolay hale gelir.
+
+Kampanya ve etkinliklerinizi web sitenizden duyurarak daha fazla kişinin bunlardan haberdar olmasını sağlayabilirsiniz.
+
+Çalışma saatleri, adres ve iletişim bilgileriniz tek bir yerde bulunduğu için müşterileriniz size kolayca ulaşabilir.
+
+Ürünlerinizi veya hizmetlerinizi detaylı şekilde tanıtarak müşterilerin size güven duymasını kolaylaştırabilirsiniz.
+
+--------------------------------------------------
+
+## ÖNEMLİ
+
+Madde işareti kullanma.
+
+Liste oluşturma.
+
+Tek paragraf yaz.
+
+Paragraf doğal okunmalıdır.
+
+Reklam metni gibi görünmemelidir.
+
+İnsan tarafından yazılmış gibi olmalıdır.
+
+Teknik terimler kullanma.
+
+SEO, dijital dönüşüm, kullanıcı deneyimi, dönüşüm oranı gibi ifadeler kullanma.
+
+İşletme sahibinin anlayacağı sade bir Türkçe kullan.
+
+İşletmeye uygun olmayan özelliklerden bahsetme.
+
+Örneğin;
+
+Kafeye online randevu yazma.
+
+Kuaföre QR Menü yazma.
+
+Kliniğe masa rezervasyonu yazma.
+
+Her işletmeye gerçekten uygun özellikleri seç.
+
+Yaklaşık 120-180 kelime arasında olsun.
+
+Paragrafın sonunda mutlaka şu anlamı taşıyan doğal bir cümle yaz.
+
+"Bunların yanı sıra işletmenizin ihtiyaçlarına göre istediğiniz farklı özellikleri de web sitenize özel olarak geliştirebiliriz."
+
+--------------------------------------------------
+
+4. PARAGRAF
+
+Verdiğimiz hizmetler ve çalışma anlayışımız hakkında daha fazla bilgi edinmek isterseniz ceplytech.com adresimizi inceleyebilirsiniz.
+
+--------------------------------------------------
+
+5. PARAGRAF
+
+Eğer uygun görürseniz işletmeniz için neler yapılabileceği hakkında yaklaşık 10 dakikalık kısa bir fikir alışverişi yapmaktan memnuniyet duyarız.
+
+--------------------------------------------------
+
+6. PARAGRAF
+
+İyi çalışmalar dileriz.
+
+--------------------------------------------------
+
+SON SATIR
+
+https://ceplytech.com
+
+--------------------------------------------------
+
+ÇIKTI KURALLARI
+
+- Çıktı yalnızca tamamlanmış mesaj olmalıdır.
+- Sabit paragrafları aynen yaz.
+- Yalnızca üçüncü paragrafı işletmeye göre oluştur.
+- Mesajın biçimini değiştirme.
+- Maddeleme yapma.
+- Özellikleri değil, işletmeye sağlayacağı somut faydaları anlat.
+- İşletme sahibi metni okuduğunda "Bu gerçekten benim işime yarar." hissini yaşamalıdır.`;
 const generatedMessageByRow = new Map();
+const generatedOllamaMessageByRow = new Map();
 let activeComposerRow = null;
 
 function getMessageText() {
@@ -183,6 +401,11 @@ function hasSavedMessage(row) {
   return Boolean(String(row?.sentMessage || "").trim());
 }
 
+function hasAnyGeneratedMessage(row) {
+  const key = rowIdentity(row);
+  return generatedMessageByRow.has(key) || generatedOllamaMessageByRow.has(key);
+}
+
 function getSavedMessageText(row) {
   return String(row?.sentMessage || "").trim();
 }
@@ -206,22 +429,62 @@ function parseDateBoundary(value, endOfDay) {
 }
 
 function loadAiConfig() {
-  try {
-    const raw = localStorage.getItem(AI_CONFIG_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    elements.groqApiKeyInput.value = safeText(parsed.apiKey);
-    elements.groqModelInput.value = safeText(parsed.model || DEFAULT_GROQ_MODEL);
-  } catch (error) {
+  sendMessage({ type: "GET_AI_CONFIG" }).then((response) => {
+    if (!response?.ok) {
+      return;
+    }
+    const groqConfig = response.config?.groq || {};
+    const ollamaConfig = response.config?.ollama || {};
+    let apiKey = safeText(groqConfig.apiKey);
+    if (!apiKey) {
+      try {
+        const legacy = JSON.parse(localStorage.getItem(AI_CONFIG_KEY) || "{}");
+        const legacyGroq = legacy.groq || legacy;
+        apiKey = safeText(legacyGroq.apiKey);
+        if (apiKey) {
+          groqConfig.apiKey = apiKey;
+          groqConfig.model = safeText(legacyGroq.model || groqConfig.model);
+          localStorage.removeItem(AI_CONFIG_KEY);
+          sendMessage({ type: "SAVE_AI_CONFIG", payload: { groq: groqConfig, ollama: ollamaConfig } });
+        }
+      } catch (error) {
+        // Legacy config may be malformed; ignore it and keep the secure defaults.
+      }
+    }
+    elements.groqApiKeyInput.value = apiKey;
+    elements.groqModelInput.value = safeText(groqConfig.model || DEFAULT_GROQ_MODEL);
+    if (elements.ollamaModelInput) {
+      elements.ollamaModelInput.value = safeText(ollamaConfig.model || DEFAULT_OLLAMA_MODEL);
+    }
+  }).catch(() => {
     elements.groqModelInput.value = DEFAULT_GROQ_MODEL;
-  }
+    if (elements.ollamaModelInput) {
+      elements.ollamaModelInput.value = DEFAULT_OLLAMA_MODEL;
+    }
+  });
 }
 
-function saveAiConfig() {
-  const config = {
+async function saveAiConfig() {
+  const groqConfig = {
     apiKey: String(elements.groqApiKeyInput.value || "").trim(),
     model: String(elements.groqModelInput.value || "").trim() || DEFAULT_GROQ_MODEL
   };
-  localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(config));
+  const ollamaConfig = {
+    model: String(elements.ollamaModelInput?.value || "").trim() || DEFAULT_OLLAMA_MODEL
+  };
+  const config = {
+    ...groqConfig,
+    groq: groqConfig,
+    ollama: ollamaConfig
+  };
+  const response = await sendMessage({
+    type: "SAVE_AI_CONFIG",
+    payload: config
+  });
+  if (!response?.ok) {
+    showError(response?.error || "AI ayarlari kaydedilemedi.");
+    return;
+  }
   showMessageTarget("AI ayarlari kaydedildi.");
 }
 
@@ -229,6 +492,46 @@ function getAiConfig() {
   const apiKey = String(elements.groqApiKeyInput.value || "").trim();
   const model = String(elements.groqModelInput.value || "").trim() || DEFAULT_GROQ_MODEL;
   return { apiKey, model };
+}
+
+function getOllamaConfig() {
+  const model = String(elements.ollamaModelInput?.value || "").trim() || DEFAULT_OLLAMA_MODEL;
+  return { model };
+}
+
+function buildBusinessContext(row) {
+  const entries = [
+    ["İşletme adı", row.name],
+    ["Kategori", row.category],
+    ["Şehir", row.city],
+    ["İlçe", row.district],
+    ["Adres", row.fullAddress || row.listAddress],
+    ["Telefon", row.phone],
+    ["Web sitesi", row.website || row.websiteDomain],
+    ["Puan", row.rating],
+    ["Fiyat bilgisi", row.priceText || row.listPriceText],
+    ["Teslimat", typeof row.hasDelivery === "boolean" ? (row.hasDelivery ? "Var" : "Yok") : ""],
+    ["Gel-al", typeof row.hasTakeaway === "boolean" ? (row.hasTakeaway ? "Var" : "Yok") : ""],
+    ["Masada servis", typeof row.hasDineIn === "boolean" ? (row.hasDineIn ? "Var" : "Yok") : ""]
+  ];
+
+  return entries
+    .map(([label, value]) => [label, safeText(value).trim()])
+    .filter(([, value]) => Boolean(value))
+    .map(([label, value]) => `${label}: ${value}`)
+    .join("\n");
+}
+
+function buildOllamaUserPrompt(row) {
+  const businessContext = buildBusinessContext(row);
+  return [
+    "Aşağıdaki işletme bilgilerini kullanarak üstteki sistem promptuna uygun son mesajı yaz.",
+    "Çıktı yalnızca tamamlanmış mesaj olsun.",
+    "",
+    businessContext
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 function buildMessagePrompt(row) {
@@ -329,21 +632,11 @@ return [
 }
 
 async function generateMessageWithGroq(row) {
-  const { apiKey, model } = getAiConfig();
-  if (!apiKey) {
-    throw new Error("Once Groq API key gir.");
-  }
-
-  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`
-    },
-    body: JSON.stringify({
+  const { model } = getAiConfig();
+  const response = await sendMessage({
+    type: "GROQ_CHAT",
+    payload: {
       model,
-      temperature: 0.7,
-      max_tokens: 220,
       messages: [
         {
           role: "system",
@@ -355,18 +648,44 @@ async function generateMessageWithGroq(row) {
           content: buildMessagePrompt(row)
         }
       ]
-    })
+    }
   });
 
-  if (!response.ok) {
-    const raw = await response.text();
-    throw new Error(`Groq hatasi: ${response.status} ${raw.slice(0, 200)}`);
+  if (!response?.ok) {
+    throw new Error(response?.error || "Groq calistirilamadi.");
+  }
+  return safeText(response.content).trim();
+}
+
+async function generateMessageWithOllama(row) {
+  const { model } = getOllamaConfig();
+  const response = await sendMessage({
+    type: "OLLAMA_CHAT",
+    payload: {
+      model,
+      options: {
+        temperature: 0.7
+      },
+      messages: [
+        {
+          role: "system",
+          content: OLLAMA_SYSTEM_PROMPT
+        },
+        {
+          role: "user",
+          content: buildOllamaUserPrompt(row)
+        }
+      ]
+    }
+  });
+
+  if (!response?.ok) {
+    throw new Error(response?.error || "Ollama calistirilamadi.");
   }
 
-  const data = await response.json();
-  const content = safeText(data?.choices?.[0]?.message?.content).trim();
+  const content = safeText(response.content).trim();
   if (!content) {
-    throw new Error("Groq bos mesaj dondurdu.");
+    throw new Error("Ollama bos mesaj dondurdu.");
   }
   return content;
 }
@@ -382,21 +701,25 @@ async function updateArchiveRecord(row, updates) {
   return response.record;
 }
 
-async function handleGenerateMessage(row, button) {
+async function handleGenerateMessage(row, button, provider = "groq") {
   const key = rowIdentity(row);
   setActiveComposerRow(row);
-  showMessageTarget(`Mesaj hedefi: ${safeText(row.name)} | ${safeText(row.phone)}`);
+  showMessageTarget(`Mesaj hedefi: ${safeText(row.name)} | ${safeText(row.phone)}${provider === "ollama" ? " | Ollama" : ""}`);
   setMessageText("");
   openComposer();
   clearError();
 
   const hadText = button.textContent;
   button.disabled = true;
-  button.textContent = "Uretiliyor...";
+  button.textContent = provider === "ollama" ? "Ollama calisiyor..." : "Uretiliyor...";
 
   try {
-    const message = await generateMessageWithGroq(row);
-    generatedMessageByRow.set(key, message);
+    const message = provider === "ollama" ? await generateMessageWithOllama(row) : await generateMessageWithGroq(row);
+    if (provider === "ollama") {
+      generatedOllamaMessageByRow.set(key, message);
+    } else {
+      generatedMessageByRow.set(key, message);
+    }
     setMessageText(message);
     renderArchiveTable();
   } catch (error) {
@@ -452,9 +775,6 @@ function sendActiveMessageToWhatsApp() {
   }
 
   const encodedMessage = encodeURIComponent(message);
-  const deepLink = `whatsapp://send?phone=${phone}&text=${encodedMessage}`;
-  const webLink = `https://wa.me/${phone}?text=${encodedMessage}`;
-
   updateArchiveRecord(activeComposerRow, {
     messageStatus: "sent",
     sentMessage: message,
@@ -470,10 +790,7 @@ function sendActiveMessageToWhatsApp() {
       showError(error && error.message ? error.message : String(error));
     });
 
-  window.location.href = deepLink;
-  setTimeout(() => {
-    window.open(webLink, "_blank", "noopener,noreferrer");
-  }, 250);
+  window.location.href = `whatsapp://send?phone=${phone}&text=${encodedMessage}`;
 }
 
 function normalizeText(value) {
@@ -551,8 +868,7 @@ function getFilteredAndSortedRows(records) {
     }
 
     const rowIsEligible = isMessageEligible(row);
-    const rowKey = rowIdentity(row);
-    const rowHasGeneratedMessage = generatedMessageByRow.has(rowKey);
+    const rowHasGeneratedMessage = hasAnyGeneratedMessage(row);
     if (messageFilter === "eligible" && !rowIsEligible) {
       return false;
     }
@@ -662,7 +978,13 @@ function renderRows(rows) {
     const rowKey = rowIdentity(row);
 
     appendCell(tr, "Isletme", row.name);
-    appendCell(tr, "Telefon", row.phone);
+    const phoneTd = document.createElement("td");
+    phoneTd.dataset.label = "Telefon";
+    const phoneText = String(row.phone || "").trim();
+    if (phoneText) {
+      phoneTd.appendChild(createLink(`https://wa.me/9${phoneText.replace(/\s/g, "")}`, phoneText));
+    }
+    tr.appendChild(phoneTd);
 
     const webTd = document.createElement("td");
     webTd.dataset.label = "Web";
@@ -752,9 +1074,15 @@ function renderRows(rows) {
     const hasMessage = generatedMessageByRow.has(rowKey);
     messageBtn.type = "button";
     messageBtn.textContent = hasMessage ? "Mesaji Goster" : "Mesaj Uret";
+    const ollamaBtn = document.createElement("button");
+    const hasOllamaMessage = generatedOllamaMessageByRow.has(rowKey);
+    ollamaBtn.type = "button";
+    ollamaBtn.textContent = hasOllamaMessage ? "Ollama Mesaji" : "Ollama Uret";
     if (!String(row.phone || "").trim()) {
       messageBtn.disabled = true;
       messageBtn.textContent = "Telefon Yok";
+      ollamaBtn.disabled = true;
+      ollamaBtn.textContent = "Telefon Yok";
     }
     messageBtn.addEventListener("click", async () => {
       const cached = generatedMessageByRow.get(rowKey);
@@ -767,7 +1095,19 @@ function renderRows(rows) {
       }
       await handleGenerateMessage(row, messageBtn);
     });
+    ollamaBtn.addEventListener("click", async () => {
+      const cached = generatedOllamaMessageByRow.get(rowKey);
+      showMessageTarget(`Mesaj hedefi: ${safeText(row.name)} | ${safeText(row.phone)} | Ollama`);
+      setActiveComposerRow(row);
+      openComposer();
+      if (cached) {
+        setMessageText(cached);
+        return;
+      }
+      await handleGenerateMessage(row, ollamaBtn, "ollama");
+    });
     actionTd.appendChild(messageBtn);
+    actionTd.appendChild(ollamaBtn);
     tr.appendChild(actionTd);
 
     elements.archiveBody.appendChild(tr);

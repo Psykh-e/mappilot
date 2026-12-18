@@ -324,6 +324,12 @@ async function handleImportJsonChange(event) {
   if (!file) {
     return;
   }
+  if (file.size > 10 * 1024 * 1024) {
+    elements.errorText.textContent = "JSON dosyasi 10 MB sinirini asti.";
+    elements.errorText.classList.remove("hidden");
+    input.value = "";
+    return;
+  }
 
   elements.errorText.classList.add("hidden");
   elements.messageText.textContent = "JSON import ediliyor...";
